@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bungies source</title>
+<style>html,body{background:#111;color:#f5f3ed}body{font:16px/1.55 Helvetica,Arial,sans-serif;margin:24px}a{color:#82caff;background:#111}iframe{display:block;width:100%;height:80vh;border:0;margin-top:16px}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<a href="./">Back to Bungies</a><h1>Source</h1><main>Opening original…</main>
+<script type="module">
+import { getSource } from './browser.mjs';
+const q=new URLSearchParams(location.search), main=document.querySelector('main');
+try {
+  const source=await getSource(q.get('id'));
+  if(!source)throw Error('This source is not stored in this browser.');
+  document.querySelector('h1').textContent=source.name;
+  main.replaceChildren();
+  if(source.pdf){
+    const url=URL.createObjectURL(source.file)+'#page='+ (Math.max(1,Number(q.get('page'))||1));
+    const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Open original PDF';
+    const view=document.createElement('iframe');view.title=source.name;view.src=url;main.append(a,view);
+  }else{
+    const pre=document.createElement('pre');pre.textContent=await source.file.text();main.append(pre);
+  }
+}catch(e){main.textContent=e.message;}
+</script></html>

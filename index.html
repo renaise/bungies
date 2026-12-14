@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bungies — Local knowledge base</title>
+<style>
+:root{color-scheme:dark;--bg:#111;--ink:#f5f3ed;--muted:#b4b2ad;--line:#41413e;--add:#c9f366;--review:#ffaf60;--search:#82caff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Helvetica,Arial,sans-serif}main{max-width:920px;margin:auto;padding:24px clamp(18px,5vw,64px) 70px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px}strong{font-size:24px;letter-spacing:-.06em}small,p,label{color:var(--muted)}h1{font-size:clamp(36px,8vw,72px);letter-spacing:-.07em;line-height:1;margin:36px 0 12px}h2{letter-spacing:-.04em;margin:24px 0 8px}h3{margin:0 0 6px;overflow-wrap:anywhere}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:25px 0 10px}.add{--key:var(--add)}.review{--key:var(--review)}.search{--key:var(--search)}
+button,input,textarea{font:inherit;color:inherit;background:#1b1b1a;border:1px solid var(--line);border-radius:6px;padding:10px 13px}button{cursor:pointer}button:disabled{opacity:.6;cursor:wait}button:hover{border-color:var(--ink)}button[aria-pressed=true],button.primary{background:var(--key,var(--add));color:#111;border-color:transparent;font-weight:700}a{color:var(--search);overflow-wrap:anywhere}:focus-visible{outline:2px solid var(--search);outline-offset:3px}
+form,article{padding:16px 0;border-top:1px solid var(--line)}label{display:block;margin:0 0 12px}label input,label textarea,#query{display:block;width:100%;margin-top:4px}textarea{resize:vertical}details{margin:12px 0;color:var(--muted)}pre,.body{white-space:pre-wrap;overflow-wrap:anywhere}.row{display:flex;gap:8px;flex-wrap:wrap}#status{min-height:1.5em;color:var(--ink)}.evidence{font-size:.88rem}
+input::placeholder,textarea::placeholder{color:#b4b2ad;opacity:1}button:disabled{opacity:1;background:#333;color:#deddd8}
+html,body{background:#111;color:#f5f3ed}button{color:#f5f3ed}button[aria-pressed=true],button.primary{background:#c9f366;background:var(--key,#c9f366);color:#111}
+</style>
+<main>
+<header><strong>bungies</strong><small>Local knowledge base</small></header>
+<h1>Source to search.</h1>
+<p>Bring in documents or notes. Review the entries before they become searchable.</p>
+<nav aria-label="Workflow">
+<button class="add" data-tab="add" aria-pressed="true">01 Add sources</button>
+<button class="review" data-tab="review" aria-pressed="false">02 Review <span id="count"></span></button>
+<button class="search" data-tab="search" aria-pressed="false">03 Search</button>
+</nav>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="add" class="add">
+<h2>Add a source</h2>
+<form id="upload"><label>PDF, Markdown or TXT <small>· up to 10 MB each</small><input type="file" multiple accept=".pdf,.md,.markdown,.txt" required></label><button class="primary">Extract entries</button></form>
+<form id="note"><label>Note title <input name="name" maxlength="240" placeholder="Untitled note"></label><label>Paste a note <textarea name="note" rows="5" required></textarea></label><button class="primary">Extract from note</button></form>
+</section>
+<section id="review" class="review" hidden><h2>Review drafts</h2><p>Edit or approve entries individually. Original evidence is preserved.</p><div id="drafts"></div></section>
+<section id="search" class="search" hidden><h2>Search approved entries</h2><label>Keywords <input id="query" type="search" placeholder="Search titles, text or source names"></label><div id="results"></div></section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+let sources = new Map(), revision = 0;
+const status = text => $('#status').textContent = text;
+function node(tag, text) { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; }
+async function api(url, payload) {
+  if (location.protocol === 'https:') return (await import('./browser.mjs')).browserApi(url, payload);
+  const r = await fetch(url, payload === undefined ? {} : { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+  const data = await r.json(); if (!r.ok) throw Error(data.error); return data;
+}
+function show(tab) {
+  for (const b of document.querySelectorAll('[data-tab]')) {
+    const active = b.dataset.tab === tab;
+    b.setAttribute('aria-pressed', active);
+    $('#' + b.dataset.tab).hidden = !active;
+  }
+  if (tab === 'search') { search().catch(e => status(e.message)); $('#query').focus(); }
+}
+for (const b of document.querySelectorAll('[data-tab]')) b.onclick = () => show(b.dataset.tab);
+function evidence(e) {
+  const wrap = node('div'); wrap.className = 'evidence';
+  const a = node('a', (sources.get(e.sourceId)?.name || 'Original source') + ' · ' + e.locator);
+  a.href = location.protocol === 'https:' ? './source.html?id=' + e.sourceId + (e.page ? '&page=' + e.page : '') : '/source/' + e.sourceId + (e.page ? '#page=' + e.page : '');
+  a.target = '_blank'; a.rel = 'noopener';
+  const details = node('details'); details.append(node('summary', 'Original excerpt'), node('pre', e.evidence));
+  wrap.append(a, details); return wrap;
+}
+function field(caption, type, value) {
+  const l = node('label', caption), input = node(type);
+  input.value = value; input.required = true; input.maxLength = type === 'input' ? 240 : 100000;
+  if (type === 'textarea') input.rows = 4;
+  l.append(input); return [l,input];
+}
+async function refresh() {
+  const d = await api('/api/library');
+  sources = new Map(d.sources.map(s => [s.id,s]));
+  $('#count').textContent = '(' + d.entries.length + ')';
+  const list = $('#drafts'); list.replaceChildren();
+  if (!d.entries.length) list.append(node('p','No drafts to review. Add a source to get started.'));
+  for (const e of d.entries) {
+    const a = node('article'), [tl,t] = field('Title','input',e.title), [bl,b] = field('Entry','textarea',e.body);
+    const row = node('div'); row.className = 'row';
+    for (const [label, decision] of [['Approve','approved'],['Reject','rejected']]) {
+      const button = node('button', label); if (decision === 'approved') button.className = 'primary';
+      button.onclick = async () => { 
+        try {
+          if (decision === 'approved' && (!t.reportValidity() || !b.reportValidity())) return;
+          for (const el of row.children) el.disabled = true;
+          await api('/api/review', { id:e.id, title:t.value, body:b.value, status:decision });
+          a.remove(); $('#count').textContent = '(' + list.children.length + ')';
+          const next = list.querySelector('input');
+          if (next) next.focus(); else { list.append(node('p','No drafts to review.')); $('[data-tab=search]').focus(); }
+          status(decision === 'approved' ? 'Approved. This entry is now searchable.' : 'Draft rejected.');
+        } catch (err) { status(err.message); }
+        finally { for (const el of row.children) el.disabled = false; }
+      };
+      row.append(button);
+    }
+    a.append(tl,bl,evidence(e),row); list.append(a);
+  }
+}
+async function search() {
+  const current = ++revision;
+  const entries = await api('/api/search?q=' + encodeURIComponent($('#query').value));
+  if (current !== revision) return;
+  const list = $('#results'); list.replaceChildren();
+  if (!entries.length) list.append(node('p', $('#query').value.trim() ? 'No approved entries match.' : 'No approved entries yet.'));
+  for (const e of entries) {
+    const a = node('article'), body = node('p',e.body);
+    body.className = 'body'; a.append(node('h3',e.title),body,evidence(e)); list.append(a);
+  }
+}
+$('#query').oninput = () => search().catch(e => status(e.message));
+function encode(file) {
+  return new Promise((resolve,reject) => {
+    const reader = new FileReader(); reader.onerror = () => reject(Error('Could not read ' + file.name));
+    reader.onload = () => resolve(reader.result.split(',')[1]); reader.readAsDataURL(file);
+  });
+}
+for (const id of ['upload','note']) $('#' + id).onsubmit = async ev => {
+  ev.preventDefault();
+  const form = ev.currentTarget, button = form.querySelector('button'); button.disabled = true;
+  status('Extracting entries…');
+  const errors = []; let count = 0;
+  try {
+    if (id === 'note') count = (await api('/api/upload',Object.fromEntries(new FormData(form)))).count;
+    else for (const file of form.querySelector('input').files) {
+      try {
+        if (file.size > 10 * 1024 * 1024) throw Error('File exceeds 10 MB.');
+        count += (await api('/api/upload',{ name:file.name,file:await encode(file) })).count;
+      } catch (e) { errors.push(file.name + ': ' + e.message); }
+    }
+    if (count) { form.reset(); await refresh(); show('review'); $('#drafts input')?.focus(); }
+    status([count ? count + ' drafts ready for review.' : '', ...errors].filter(Boolean).join(' '));
+  } catch (e) { status(e.message); }
+  finally { button.disabled = false; }
+};
+refresh().catch(e => status(e.message));
+</script>
+</html>
