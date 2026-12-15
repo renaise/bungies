@@ -7,135 +7,235 @@
 :root{color-scheme:dark;--bg:#000;--ink:#f5f3ed;--muted:#b4b2ad;--line:#41413e;--key:#c9f366;--link:#82caff}
 *{box-sizing:border-box}body{margin:0;background:#000;color:#f5f3ed;font:16px/1.5 Helvetica,Arial,sans-serif}main{max-width:920px;margin:auto;background:#000;padding:0 clamp(18px,5vw,64px) 70px}
 h1{margin:0}h1 img{display:block;width:100%;max-width:560px;height:auto;margin:auto}h3{margin:0 0 6px;overflow-wrap:anywhere}p{color:var(--muted)}
-main{padding-bottom:120px}.omnibar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:10px clamp(18px,5vw,64px) calc(10px + env(safe-area-inset-bottom));background:#000;border-top:1px solid var(--line)}
-nav{display:flex;gap:8px}.buns{display:flex;align-items:flex-end;gap:2px;min-width:0}.buns button{padding:0;background:none;border:0;border-radius:0;opacity:.5;transition:opacity .15s}.buns button:hover,.buns button[aria-pressed=true]{opacity:1;background:none}.buns img{display:block;height:48px;width:auto}
-@media (max-width:560px){.omnibar{flex-wrap:wrap;justify-content:center;gap:8px}.buns{order:-1;width:100%;justify-content:center;gap:6px}.buns img{height:40px}main{padding-bottom:170px}}
+main{padding-bottom:110px}.omnibar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:12px clamp(18px,5vw,64px) calc(12px + env(safe-area-inset-bottom));background:#000;border-top:1px solid var(--line)}
+nav{display:flex;gap:8px}.chat{flex:1;display:flex;align-items:center;gap:10px;min-width:0;background:#000;border:1px solid var(--line);border-radius:6px;padding:4px 6px 4px 8px}.chat:focus-within{border-color:var(--ink)}
+.chat #query{flex:1;min-width:0;border:0;background:none;padding:10px 4px;outline:0}
+.buns{display:flex;align-items:flex-end;gap:2px;flex:none}.buns button{padding:0;background:none;border:0;border-radius:0;opacity:.5;transition:opacity .15s}.buns button:hover,.buns button[aria-pressed=true]{opacity:1;background:none}.buns img{display:block;height:36px;width:auto}
+@media (max-width:560px){.omnibar{flex-wrap:wrap}.chat{order:-1;flex:1 1 100%;flex-wrap:wrap;padding:6px 8px}.buns{width:100%;justify-content:center;gap:6px}.buns img{height:34px}main{padding-bottom:180px}}
 button,input,textarea{font:inherit;color:#f5f3ed;background:#1b1b1a;border:1px solid var(--line);border-radius:6px;padding:10px 13px}button{cursor:pointer}button:hover{border-color:var(--ink)}button:disabled{background:#333;color:#deddd8;cursor:wait}
 button[aria-pressed=true],button.primary{background:var(--key);color:#111;border-color:transparent;font-weight:700}
 a{color:var(--link);overflow-wrap:anywhere}:focus-visible{outline:2px solid var(--link);outline-offset:3px}
-form,article{padding:16px 0;border-top:1px solid var(--line)}label{display:block;margin:0 0 12px;color:var(--muted)}label input,label textarea,#query{display:block;width:100%;margin-top:4px}textarea{resize:vertical}
+form,article{padding:16px 0;border-top:1px solid var(--line)}label{display:block;margin:0 0 12px;color:var(--muted)}label input,label textarea{display:block;width:100%;margin-top:4px}textarea{resize:vertical}
 input::placeholder{color:var(--muted);opacity:1}details{margin:12px 0;color:var(--muted)}pre,.body{white-space:pre-wrap;overflow-wrap:anywhere}.row{display:flex;gap:8px}#status{min-height:1.5em;margin:16px 0 8px;color:var(--ink)}#upload{border-top:0;padding-top:0}.evidence{font-size:.88rem}
+.view-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:16px 0;border-bottom:1px solid var(--line)}.view-head strong{margin-right:auto;font-size:1.1rem}
+select{font:inherit;color:#f5f3ed;background:#1b1b1a;border:1px solid var(--line);border-radius:6px;padding:10px 13px;max-width:100%}
+.brief{text-align:center}.msg{scroll-margin-bottom:120px;padding:14px 0;border-bottom:1px solid var(--line)}.msg .who{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.88rem;margin-bottom:4px}.msg .who img{height:24px;width:auto}
+.msg .text{white-space:pre-wrap;overflow-wrap:anywhere}.msg.user .text{color:var(--muted)}.msg.error .text{color:#ffaf60}.cites{margin:8px 0 0;padding:0;list-style:none;font-size:.88rem}.cites li{margin:2px 0}
+.src{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.src span{flex:1;min-width:12ch;overflow-wrap:anywhere}.src small{color:var(--muted)}
 </style>
 <main>
-<h1><img src="bungies.webp" width="1172" height="876" alt="bungies"></h1>
 <p id="status" role="status" aria-live="polite"></p>
-<section id="add" aria-label="Add">
-<form id="upload"><label>PDF, Markdown or TXT<input type="file" multiple accept=".pdf,.md,.markdown,.txt" required></label><button class="primary">Extract</button></form>
+<section id="chat" aria-label="Chat">
+<div class="view-head"><strong id="who">mother</strong><select id="threads" aria-label="Threads"></select><button id="new" type="button">New</button><button id="drop" type="button">Delete</button><button data-tab="context" type="button">Context</button></div>
+<div id="empty" class="brief"><h1><img src="bungies.webp" width="1172" height="876" alt="bungies"></h1><p id="brief"></p></div>
+<div id="log"></div>
+</section>
+<section id="context" aria-label="Context" hidden>
+<div class="view-head"><strong id="ctx-who">mother</strong><button data-tab="chat" type="button">Back to chat</button></div>
+<form id="instructions"><label>Instructions<textarea name="text" rows="4" maxlength="4000" placeholder="Who this bunny is and what it should focus on"></textarea></label><button class="primary">Save</button></form>
+<div id="shelf"></div>
+</section>
+<section id="add" aria-label="Add" hidden>
+<form id="upload"><label><span id="add-to">Add to mother</span><input type="file" multiple accept=".pdf,.md,.markdown,.txt" required></label><button class="primary">Extract</button></form>
 </section>
 <section id="review" aria-label="Review" hidden><div id="drafts"></div></section>
-<section id="search" aria-label="Search" hidden><input id="query" type="search" aria-label="Search" placeholder="Search"><div id="results"></div></section>
 </main>
 <footer class="omnibar">
 <nav aria-label="Library">
-<button data-tab="add" aria-pressed="true">Add</button>
-<button data-tab="review" aria-pressed="false">Review <span id="count"></span></button>
-<button data-tab="search" aria-pressed="false">Search</button>
+<button data-tab="add" aria-pressed="false" type="button">Add</button>
+<button data-tab="review" aria-pressed="false" type="button">Review <span id="count"></span></button>
 </nav>
-<div class="buns" role="group" aria-label="Bunnies"><button data-bun="mother" aria-pressed="true" title="mother"><img src="buns/mother.webp" alt="mother" width="114" height="160"></button><button data-bun="com" aria-pressed="false" title="com"><img src="buns/combun.webp" alt="com" width="157" height="160"></button><button data-bun="dev" aria-pressed="false" title="dev"><img src="buns/devbun.webp" alt="dev" width="154" height="160"></button><button data-bun="intel" aria-pressed="false" title="intel"><img src="buns/intelbun.webp" alt="intel" width="157" height="160"></button><button data-bun="ops" aria-pressed="false" title="ops"><img src="buns/opsbun.webp" alt="ops" width="155" height="160"></button><button data-bun="prog" aria-pressed="false" title="prog"><img src="buns/progbun.webp" alt="prog" width="154" height="160"></button></div>
+<form class="chat" id="ask"><div class="buns" role="group" aria-label="Bunnies"><button type="button" data-bun="mother" aria-pressed="true" title="mother"><img src="buns/mother.webp" alt="mother" width="114" height="160"></button><button type="button" data-bun="com" aria-pressed="false" title="com"><img src="buns/combun.webp" alt="com" width="157" height="160"></button><button type="button" data-bun="dev" aria-pressed="false" title="dev"><img src="buns/devbun.webp" alt="dev" width="154" height="160"></button><button type="button" data-bun="intel" aria-pressed="false" title="intel"><img src="buns/intelbun.webp" alt="intel" width="157" height="160"></button><button type="button" data-bun="ops" aria-pressed="false" title="ops"><img src="buns/opsbun.webp" alt="ops" width="155" height="160"></button><button type="button" data-bun="prog" aria-pressed="false" title="prog"><img src="buns/progbun.webp" alt="prog" width="154" height="160"></button></div><input id="query" name="q" type="text" aria-label="Ask mother" placeholder="Ask mother" autocomplete="off" enterkeyhint="send" maxlength="8000"></form>
 </footer>
-<script>
+<script type="module">
+import * as kb from './browser.mjs';
+const CHAT = window.BUNGIES_CHAT || 'https://bungies-chat.delicate-cloud-00a7.workers.dev/chat';
+const ART = { mother:'mother', com:'combun', dev:'devbun', intel:'intelbun', ops:'opsbun', prog:'progbun' };
 const $ = s => document.querySelector(s);
-let sources = new Map(), revision = 0, bun = 'mother';
 const status = text => $('#status').textContent = text;
-function node(tag, text) { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; }
-async function api(url, payload) {
-  if (location.protocol === 'https:') return (await import('./browser.mjs')).browserApi(url, payload);
-  const r = await fetch(url, payload === undefined ? {} : { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
-  const data = await r.json(); if (!r.ok) throw Error(data.error); return data;
+let bun = 'mother', current = null, busy = false, fresh = false;
+function node(tag, text, cls) { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
+function confirmTwice(button, label, act) {
+  button.onclick = async () => {
+    if (button.dataset.armed) { delete button.dataset.armed; button.textContent = label; await act(); return; }
+    button.dataset.armed = '1'; button.textContent = 'Confirm';
+    setTimeout(() => { if (button.dataset.armed) { delete button.dataset.armed; button.textContent = label; } }, 4000);
+  };
 }
 function show(tab) {
-  for (const b of document.querySelectorAll('[data-tab]')) {
-    const active = b.dataset.tab === tab;
-    b.setAttribute('aria-pressed', active);
-    $('#' + b.dataset.tab).hidden = !active;
-  }
-  if (tab === 'search') { search().catch(e => status(e.message)); $('#query').focus(); }
+  for (const id of ['chat','context','add','review']) $('#' + id).hidden = id !== tab;
+  for (const b of document.querySelectorAll('nav [data-tab]')) b.setAttribute('aria-pressed', b.dataset.tab === tab);
+  if (tab === 'context') renderContext().catch(e => status(e.message));
+  if (tab === 'review') renderReview().catch(e => status(e.message));
 }
 for (const b of document.querySelectorAll('[data-tab]')) b.onclick = () => show(b.dataset.tab);
-for (const b of document.querySelectorAll('[data-bun]')) b.onclick = () => {
-  bun = b.dataset.bun;
-  for (const o of document.querySelectorAll('[data-bun]')) o.setAttribute('aria-pressed', o === b);
-  $('#query').placeholder = bun === 'mother' ? 'Search' : 'Search ' + bun;
-  show('search');
-};
-function evidence(e, excerpt) {
-  const wrap = node('div'); wrap.className = 'evidence';
-  const a = node('a', (sources.get(e.sourceId)?.name || 'Original source') + ' · ' + e.locator);
-  a.href = location.protocol === 'https:' ? './source.html?id=' + e.sourceId + (e.page ? '&page=' + e.page : '') : '/source/' + e.sourceId + (e.page ? '#page=' + e.page : '');
-  a.target = '_blank'; a.rel = 'noopener';
-  wrap.append(a);
-  if (excerpt && e.evidence !== e.body) { const d = node('details'); d.append(node('summary', 'Original'), node('pre', e.evidence)); wrap.append(d); }
-  return wrap;
+function sourceLink(c) {
+  const a = node('a', c.title + ' · ' + c.source + ' · ' + c.locator);
+  a.href = './source.html?id=' + c.sourceId + (c.page ? '&page=' + c.page : '');
+  a.target = '_blank'; a.rel = 'noopener'; return a;
 }
+
+// Chat
+function renderMessage(m) {
+  const wrap = node('div', null, 'msg ' + m.role + (m.error ? ' error' : ''));
+  const who = node('div', null, 'who');
+  if (m.role === 'assistant') { const img = node('img'); img.src = 'buns/' + ART[bun] + '.webp'; img.alt = ''; who.append(img, bun); }
+  else who.append('You');
+  const text = node('div', m.content || m.error || '', 'text');
+  wrap.append(who, text);
+  if (m.cites?.length) {
+    const used = m.content ? m.cites.filter((c, i) => m.content.includes('[' + (i + 1) + ']')) : m.cites;
+    const list = node('ol', null, 'cites');
+    for (const c of (used.length ? used : m.cites)) { const li = node('li', '[' + (m.cites.indexOf(c) + 1) + '] '); li.append(sourceLink(c)); list.append(li); }
+    wrap.append(list);
+  }
+  $('#log').append(wrap);
+  wrap.scrollIntoView({ block: 'end' });
+  return text;
+}
+async function renderChat() {
+  $('#who').textContent = bun;
+  const list = await kb.threads(bun), sel = $('#threads');
+  sel.replaceChildren(...list.map(t => { const o = node('option', t.title); o.value = t.id; return o; }));
+  if (current && current.bun !== bun) current = null;
+  if (!current && list.length && !fresh) current = await kb.thread(list[0].id);
+  sel.hidden = $('#drop').hidden = !list.length;
+  sel.value = current ? current.id : '';
+  $('#log').replaceChildren();
+  const messages = current?.messages || [];
+  for (const m of messages) renderMessage(m);
+  $('#empty').hidden = messages.length > 0;
+  if (!messages.length) {
+    const ctx = await kb.context(bun), lib = await kb.library();
+    const entries = ctx.sources.reduce((n, s) => n + s.approved, 0);
+    $('#brief').textContent = (ctx.sources.length ? ctx.sources.length + (ctx.sources.length === 1 ? ' source, ' : ' sources, ') + entries + ' approved entries' : 'Nothing on this shelf yet')
+      + (lib.drafts.length ? '. ' + lib.drafts.length + ' drafts waiting for review.' : '.');
+  }
+}
+$('#threads').onchange = async e => { fresh = false; current = await kb.thread(e.target.value); renderChat(); };
+$('#new').onclick = async () => { fresh = true; current = null; await renderChat(); $('#query').focus(); };
+confirmTwice($('#drop'), 'Delete', async () => { if (current) await kb.deleteThread(current.id); current = null; await renderChat(); status('Thread deleted.'); });
+for (const b of document.querySelectorAll('[data-bun]')) b.onclick = () => {
+  bun = b.dataset.bun; current = null; fresh = false;
+  for (const o of document.querySelectorAll('[data-bun]')) o.setAttribute('aria-pressed', o === b);
+  $('#query').placeholder = 'Ask ' + bun; $('#query').setAttribute('aria-label', 'Ask ' + bun);
+  $('#ctx-who').textContent = bun + '\u2019s context'; $('#add-to').textContent = 'Add to ' + bun;
+  show($('#context').hidden ? 'chat' : 'context'); renderChat().catch(e => status(e.message));
+};
+async function stream(payload, onText) {
+  const r = await fetch(CHAT, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(payload) });
+  if (!r.ok) throw Error((await r.json().catch(() => ({}))).error || 'The chat could not answer just now.');
+  const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buf = '';
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += value;
+    let i;
+    while ((i = buf.indexOf('\n\n')) >= 0) {
+      const line = buf.slice(0, i); buf = buf.slice(i + 2);
+      if (!line.startsWith('data: ')) continue;
+      const ev = JSON.parse(line.slice(6));
+      if (ev.error) throw Error(ev.error);
+      if (ev.text) onText(ev.text);
+    }
+  }
+}
+$('#ask').onsubmit = async ev => {
+  ev.preventDefault();
+  const q = $('#query').value.trim();
+  if (!q || busy) return;
+  busy = true; $('#query').value = ''; show('chat'); status('');
+  if (!current) current = { id: crypto.randomUUID(), bun, title: q.slice(0, 80), messages: [] };
+  fresh = false;
+  $('#empty').hidden = true;
+  const asked = { role:'user', content:q };
+  current.messages.push(asked); renderMessage(asked);
+  const cites = await kb.retrieve(bun, current.messages.filter(m => m.role === 'user').slice(-3).map(m => m.content).join(' '));
+  const reply = { role:'assistant', content:'', cites };
+  const text = renderMessage({ role:'assistant', content:'…' });
+  try {
+    const instructions = (await kb.context(bun)).instructions;
+    const history = current.messages.filter(m => !m.error && m.content).slice(-12).map(m => ({ role:m.role, content:m.content }));
+    await stream({ bun, instructions, messages: history, entries: cites.map(({ title, body, source, locator }) => ({ title, body, source, locator })) },
+      t => { reply.content += t; text.textContent = reply.content; text.scrollIntoView({ block: 'end' }); });
+    current.messages.push(reply);
+  } catch (e) {
+    reply.error = e.message + (cites.length ? ' Closest entries below.' : ''); delete reply.content;
+    current.messages.push(reply);
+  }
+  await kb.saveThread(current);
+  busy = false; renderChat().catch(e => status(e.message));
+};
+
+// Context: instructions and what sits on this bunny's shelf
+async function renderContext() {
+  const ctx = await kb.context(bun);
+  $('#instructions').text.value = ctx.instructions;
+  const shelf = $('#shelf'); shelf.replaceChildren(node('p', ctx.sources.length ? (bun === 'mother' ? 'Every source' : 'On this shelf') : 'Nothing on this shelf yet. Add a file while ' + bun + ' is selected.'));
+  for (const s of ctx.sources) {
+    const row = node('div', null, 'src');
+    const name = node('span', s.name); name.append(' ', node('small', s.approved + ' entries'));
+    const move = node('select'); move.setAttribute('aria-label', 'Shelf for ' + s.name);
+    for (const b of kb.BUNS) { const o = node('option', b === 'mother' ? 'mother only' : b); o.value = b; move.append(o); }
+    move.value = s.bun;
+    move.onchange = async () => { await kb.moveSource(s.id, move.value); status('Moved to ' + move.value + '.'); renderContext(); };
+    const remove = node('button', 'Remove'); remove.type = 'button';
+    confirmTwice(remove, 'Remove', async () => { await kb.removeSource(s.id); status('Removed ' + s.name + '.'); renderContext(); refreshCount(); });
+    row.append(name, move, remove); shelf.append(row);
+  }
+}
+$('#instructions').onsubmit = async ev => { ev.preventDefault(); await kb.setInstructions(bun, ev.currentTarget.text.value); status('Saved.'); };
+
+// Add and review
+async function refreshCount() { $('#count').textContent = '(' + (await kb.library()).drafts.length + ')'; }
 function field(caption, type, value) {
   const l = node('label', caption), input = node(type);
   input.value = value; input.required = true; input.maxLength = type === 'input' ? 240 : 100000;
   if (type === 'textarea') input.rows = 4;
-  l.append(input); return [l,input];
+  l.append(input); return [l, input];
 }
-async function refresh() {
-  const d = await api('/api/library');
-  sources = new Map(d.sources.map(s => [s.id,s]));
-  $('#count').textContent = '(' + d.entries.length + ')';
+async function renderReview() {
+  const d = await kb.library(), names = new Map(d.sources.map(s => [s.id, s]));
+  $('#count').textContent = '(' + d.drafts.length + ')';
   const list = $('#drafts'); list.replaceChildren();
-  if (!d.entries.length) list.append(node('p','Nothing to review.'));
-  for (const e of d.entries) {
-    const a = node('article'), [tl,t] = field('Title','input',e.title), [bl,b] = field('Entry','textarea',e.body);
-    const row = node('div'); row.className = 'row';
+  if (!d.drafts.length) list.append(node('p', 'Nothing to review.'));
+  for (const e of d.drafts) {
+    const a = node('article'), [tl, t] = field('Title', 'input', e.title), [bl, b] = field('Entry', 'textarea', e.body);
+    const src = names.get(e.sourceId);
+    const where = node('p', null, 'evidence'); where.append(sourceLink({ ...e, title: src?.bun || 'mother', source: src?.name || 'Source' }));
+    const row = node('div', null, 'row');
     for (const [label, decision] of [['Approve','approved'],['Reject','rejected']]) {
-      const button = node('button', label); if (decision === 'approved') button.className = 'primary';
-      button.onclick = async () => { 
+      const button = node('button', label); button.type = 'button'; if (decision === 'approved') button.className = 'primary';
+      button.onclick = async () => {
         try {
           if (decision === 'approved' && (!t.reportValidity() || !b.reportValidity())) return;
           for (const el of row.children) el.disabled = true;
-          await api('/api/review', { id:e.id, title:t.value, body:b.value, status:decision });
-          a.remove(); $('#count').textContent = '(' + list.children.length + ')';
+          await kb.review(e.id, decision, t.value, b.value);
+          a.remove(); refreshCount();
           const next = list.querySelector('input');
-          if (next) next.focus(); else { list.append(node('p','Nothing to review.')); $('[data-tab=search]').focus(); }
+          if (next) next.focus(); else { list.append(node('p', 'Nothing to review.')); $('#query').focus(); }
           status(decision === 'approved' ? 'Approved.' : 'Rejected.');
         } catch (err) { status(err.message); }
         finally { for (const el of row.children) el.disabled = false; }
       };
       row.append(button);
     }
-    a.append(tl,bl,evidence(e),row); list.append(a);
+    a.append(tl, bl, where, row); list.append(a);
   }
-}
-async function search() {
-  const current = ++revision;
-  const entries = await api('/api/search?q=' + encodeURIComponent($('#query').value) + '&bun=' + bun);
-  if (current !== revision) return;
-  const list = $('#results'); list.replaceChildren();
-  if (!entries.length) list.append(node('p', $('#query').value.trim() ? 'No matches.' : 'Nothing approved yet.'));
-  for (const e of entries) {
-    const a = node('article'), body = node('p',e.body);
-    body.className = 'body'; a.append(node('h3',e.title),body,evidence(e,true)); list.append(a);
-  }
-}
-$('#query').oninput = () => search().catch(e => status(e.message));
-function encode(file) {
-  return new Promise((resolve,reject) => {
-    const reader = new FileReader(); reader.onerror = () => reject(Error('Could not read ' + file.name));
-    reader.onload = () => resolve(reader.result.split(',')[1]); reader.readAsDataURL(file);
-  });
 }
 $('#upload').onsubmit = async ev => {
   ev.preventDefault();
   const form = ev.currentTarget, button = form.querySelector('button'); button.disabled = true;
   status('Extracting…');
   const errors = []; let count = 0;
-  try {
-    for (const file of form.querySelector('input').files) {
-      try {
-        if (file.size > 10 * 1024 * 1024) throw Error('File exceeds 10 MB.');
-        count += (await api('/api/upload',{ name:file.name,file:await encode(file),bun })).count;
-      } catch (e) { errors.push(file.name + ': ' + e.message); }
-    }
-    if (count) { form.reset(); await refresh(); show('review'); $('#drafts input')?.focus(); }
-    status([count ? count + ' to review.' : '', ...errors].filter(Boolean).join(' '));
-  } catch (e) { status(e.message); }
-  finally { button.disabled = false; }
+  for (const file of form.querySelector('input').files) {
+    try { count += await kb.addFile(file, bun); } catch (e) { errors.push(file.name + ': ' + e.message); }
+  }
+  if (count) { form.reset(); show('review'); }
+  status([count ? count + ' to review.' : '', ...errors].filter(Boolean).join(' '));
+  button.disabled = false;
 };
-refresh().catch(e => status(e.message));
+refreshCount(); renderChat().catch(e => status(e.message));
 </script>
 </html>
