@@ -2,38 +2,40 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bungies — Local knowledge base</title>
+<title>bungies</title>
 <style>
-:root{color-scheme:dark;--bg:#111;--ink:#f5f3ed;--muted:#b4b2ad;--line:#41413e;--add:#c9f366;--review:#ffaf60;--search:#82caff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Helvetica,Arial,sans-serif}main{max-width:920px;margin:auto;padding:24px clamp(18px,5vw,64px) 70px}
-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px}strong{font-size:24px;letter-spacing:-.06em}small,p,label{color:var(--muted)}h1{font-size:clamp(36px,8vw,72px);letter-spacing:-.07em;line-height:1;margin:36px 0 12px}h2{letter-spacing:-.04em;margin:24px 0 8px}h3{margin:0 0 6px;overflow-wrap:anywhere}
-nav{display:flex;flex-wrap:wrap;gap:8px;margin:25px 0 10px}.add{--key:var(--add)}.review{--key:var(--review)}.search{--key:var(--search)}
-button,input,textarea{font:inherit;color:inherit;background:#1b1b1a;border:1px solid var(--line);border-radius:6px;padding:10px 13px}button{cursor:pointer}button:disabled{opacity:.6;cursor:wait}button:hover{border-color:var(--ink)}button[aria-pressed=true],button.primary{background:var(--key,var(--add));color:#111;border-color:transparent;font-weight:700}a{color:var(--search);overflow-wrap:anywhere}:focus-visible{outline:2px solid var(--search);outline-offset:3px}
-form,article{padding:16px 0;border-top:1px solid var(--line)}label{display:block;margin:0 0 12px}label input,label textarea,#query{display:block;width:100%;margin-top:4px}textarea{resize:vertical}details{margin:12px 0;color:var(--muted)}pre,.body{white-space:pre-wrap;overflow-wrap:anywhere}.row{display:flex;gap:8px;flex-wrap:wrap}#status{min-height:1.5em;color:var(--ink)}.evidence{font-size:.88rem}
-input::placeholder,textarea::placeholder{color:#b4b2ad;opacity:1}button:disabled{opacity:1;background:#333;color:#deddd8}
-html,body{background:#111;color:#f5f3ed}button{color:#f5f3ed}button[aria-pressed=true],button.primary{background:#c9f366;background:var(--key,#c9f366);color:#111}
+:root{color-scheme:dark;--bg:#000;--ink:#f5f3ed;--muted:#b4b2ad;--line:#41413e;--key:#c9f366;--link:#82caff}
+*{box-sizing:border-box}body{margin:0;background:#000;color:#f5f3ed;font:16px/1.5 Helvetica,Arial,sans-serif}main{max-width:920px;margin:auto;background:#000;padding:0 clamp(18px,5vw,64px) 70px}
+h1{margin:0}h1 img{display:block;width:100%;max-width:560px;height:auto;margin:auto}h3{margin:0 0 6px;overflow-wrap:anywhere}p{color:var(--muted)}
+main{padding-bottom:120px}.omnibar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:10px clamp(18px,5vw,64px) calc(10px + env(safe-area-inset-bottom));background:#000;border-top:1px solid var(--line)}
+nav{display:flex;gap:8px}.buns{display:flex;align-items:flex-end;gap:2px;min-width:0}.buns button{padding:0;background:none;border:0;border-radius:0;opacity:.5;transition:opacity .15s}.buns button:hover,.buns button[aria-pressed=true]{opacity:1;background:none}.buns img{display:block;height:48px;width:auto}
+@media (max-width:560px){.omnibar{flex-wrap:wrap;justify-content:center;gap:8px}.buns{order:-1;width:100%;justify-content:center;gap:6px}.buns img{height:40px}main{padding-bottom:170px}}
+button,input,textarea{font:inherit;color:#f5f3ed;background:#1b1b1a;border:1px solid var(--line);border-radius:6px;padding:10px 13px}button{cursor:pointer}button:hover{border-color:var(--ink)}button:disabled{background:#333;color:#deddd8;cursor:wait}
+button[aria-pressed=true],button.primary{background:var(--key);color:#111;border-color:transparent;font-weight:700}
+a{color:var(--link);overflow-wrap:anywhere}:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+form,article{padding:16px 0;border-top:1px solid var(--line)}label{display:block;margin:0 0 12px;color:var(--muted)}label input,label textarea,#query{display:block;width:100%;margin-top:4px}textarea{resize:vertical}
+input::placeholder{color:var(--muted);opacity:1}details{margin:12px 0;color:var(--muted)}pre,.body{white-space:pre-wrap;overflow-wrap:anywhere}.row{display:flex;gap:8px}#status{min-height:1.5em;margin:16px 0 8px;color:var(--ink)}#upload{border-top:0;padding-top:0}.evidence{font-size:.88rem}
 </style>
 <main>
-<header><strong>bungies</strong><small>Local knowledge base</small></header>
-<h1>Source to search.</h1>
-<p>Bring in documents or notes. Review the entries before they become searchable.</p>
-<nav aria-label="Workflow">
-<button class="add" data-tab="add" aria-pressed="true">01 Add sources</button>
-<button class="review" data-tab="review" aria-pressed="false">02 Review <span id="count"></span></button>
-<button class="search" data-tab="search" aria-pressed="false">03 Search</button>
-</nav>
+<h1><img src="bungies.webp" width="1172" height="876" alt="bungies"></h1>
 <p id="status" role="status" aria-live="polite"></p>
-<section id="add" class="add">
-<h2>Add a source</h2>
-<form id="upload"><label>PDF, Markdown or TXT <small>· up to 10 MB each</small><input type="file" multiple accept=".pdf,.md,.markdown,.txt" required></label><button class="primary">Extract entries</button></form>
-<form id="note"><label>Note title <input name="name" maxlength="240" placeholder="Untitled note"></label><label>Paste a note <textarea name="note" rows="5" required></textarea></label><button class="primary">Extract from note</button></form>
+<section id="add" aria-label="Add">
+<form id="upload"><label>PDF, Markdown or TXT<input type="file" multiple accept=".pdf,.md,.markdown,.txt" required></label><button class="primary">Extract</button></form>
 </section>
-<section id="review" class="review" hidden><h2>Review drafts</h2><p>Edit or approve entries individually. Original evidence is preserved.</p><div id="drafts"></div></section>
-<section id="search" class="search" hidden><h2>Search approved entries</h2><label>Keywords <input id="query" type="search" placeholder="Search titles, text or source names"></label><div id="results"></div></section>
+<section id="review" aria-label="Review" hidden><div id="drafts"></div></section>
+<section id="search" aria-label="Search" hidden><input id="query" type="search" aria-label="Search" placeholder="Search"><div id="results"></div></section>
 </main>
+<footer class="omnibar">
+<nav aria-label="Library">
+<button data-tab="add" aria-pressed="true">Add</button>
+<button data-tab="review" aria-pressed="false">Review <span id="count"></span></button>
+<button data-tab="search" aria-pressed="false">Search</button>
+</nav>
+<div class="buns" role="group" aria-label="Bunnies"><button data-bun="mother" aria-pressed="true" title="mother"><img src="buns/mother.webp" alt="mother" width="114" height="160"></button><button data-bun="com" aria-pressed="false" title="com"><img src="buns/combun.webp" alt="com" width="157" height="160"></button><button data-bun="dev" aria-pressed="false" title="dev"><img src="buns/devbun.webp" alt="dev" width="154" height="160"></button><button data-bun="intel" aria-pressed="false" title="intel"><img src="buns/intelbun.webp" alt="intel" width="157" height="160"></button><button data-bun="ops" aria-pressed="false" title="ops"><img src="buns/opsbun.webp" alt="ops" width="155" height="160"></button><button data-bun="prog" aria-pressed="false" title="prog"><img src="buns/progbun.webp" alt="prog" width="154" height="160"></button></div>
+</footer>
 <script>
 const $ = s => document.querySelector(s);
-let sources = new Map(), revision = 0;
+let sources = new Map(), revision = 0, bun = 'mother';
 const status = text => $('#status').textContent = text;
 function node(tag, text) { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; }
 async function api(url, payload) {
@@ -50,13 +52,20 @@ function show(tab) {
   if (tab === 'search') { search().catch(e => status(e.message)); $('#query').focus(); }
 }
 for (const b of document.querySelectorAll('[data-tab]')) b.onclick = () => show(b.dataset.tab);
-function evidence(e) {
+for (const b of document.querySelectorAll('[data-bun]')) b.onclick = () => {
+  bun = b.dataset.bun;
+  for (const o of document.querySelectorAll('[data-bun]')) o.setAttribute('aria-pressed', o === b);
+  $('#query').placeholder = bun === 'mother' ? 'Search' : 'Search ' + bun;
+  show('search');
+};
+function evidence(e, excerpt) {
   const wrap = node('div'); wrap.className = 'evidence';
   const a = node('a', (sources.get(e.sourceId)?.name || 'Original source') + ' · ' + e.locator);
   a.href = location.protocol === 'https:' ? './source.html?id=' + e.sourceId + (e.page ? '&page=' + e.page : '') : '/source/' + e.sourceId + (e.page ? '#page=' + e.page : '');
   a.target = '_blank'; a.rel = 'noopener';
-  const details = node('details'); details.append(node('summary', 'Original excerpt'), node('pre', e.evidence));
-  wrap.append(a, details); return wrap;
+  wrap.append(a);
+  if (excerpt && e.evidence !== e.body) { const d = node('details'); d.append(node('summary', 'Original'), node('pre', e.evidence)); wrap.append(d); }
+  return wrap;
 }
 function field(caption, type, value) {
   const l = node('label', caption), input = node(type);
@@ -69,7 +78,7 @@ async function refresh() {
   sources = new Map(d.sources.map(s => [s.id,s]));
   $('#count').textContent = '(' + d.entries.length + ')';
   const list = $('#drafts'); list.replaceChildren();
-  if (!d.entries.length) list.append(node('p','No drafts to review. Add a source to get started.'));
+  if (!d.entries.length) list.append(node('p','Nothing to review.'));
   for (const e of d.entries) {
     const a = node('article'), [tl,t] = field('Title','input',e.title), [bl,b] = field('Entry','textarea',e.body);
     const row = node('div'); row.className = 'row';
@@ -82,8 +91,8 @@ async function refresh() {
           await api('/api/review', { id:e.id, title:t.value, body:b.value, status:decision });
           a.remove(); $('#count').textContent = '(' + list.children.length + ')';
           const next = list.querySelector('input');
-          if (next) next.focus(); else { list.append(node('p','No drafts to review.')); $('[data-tab=search]').focus(); }
-          status(decision === 'approved' ? 'Approved. This entry is now searchable.' : 'Draft rejected.');
+          if (next) next.focus(); else { list.append(node('p','Nothing to review.')); $('[data-tab=search]').focus(); }
+          status(decision === 'approved' ? 'Approved.' : 'Rejected.');
         } catch (err) { status(err.message); }
         finally { for (const el of row.children) el.disabled = false; }
       };
@@ -94,13 +103,13 @@ async function refresh() {
 }
 async function search() {
   const current = ++revision;
-  const entries = await api('/api/search?q=' + encodeURIComponent($('#query').value));
+  const entries = await api('/api/search?q=' + encodeURIComponent($('#query').value) + '&bun=' + bun);
   if (current !== revision) return;
   const list = $('#results'); list.replaceChildren();
-  if (!entries.length) list.append(node('p', $('#query').value.trim() ? 'No approved entries match.' : 'No approved entries yet.'));
+  if (!entries.length) list.append(node('p', $('#query').value.trim() ? 'No matches.' : 'Nothing approved yet.'));
   for (const e of entries) {
     const a = node('article'), body = node('p',e.body);
-    body.className = 'body'; a.append(node('h3',e.title),body,evidence(e)); list.append(a);
+    body.className = 'body'; a.append(node('h3',e.title),body,evidence(e,true)); list.append(a);
   }
 }
 $('#query').oninput = () => search().catch(e => status(e.message));
@@ -110,21 +119,20 @@ function encode(file) {
     reader.onload = () => resolve(reader.result.split(',')[1]); reader.readAsDataURL(file);
   });
 }
-for (const id of ['upload','note']) $('#' + id).onsubmit = async ev => {
+$('#upload').onsubmit = async ev => {
   ev.preventDefault();
   const form = ev.currentTarget, button = form.querySelector('button'); button.disabled = true;
-  status('Extracting entries…');
+  status('Extracting…');
   const errors = []; let count = 0;
   try {
-    if (id === 'note') count = (await api('/api/upload',Object.fromEntries(new FormData(form)))).count;
-    else for (const file of form.querySelector('input').files) {
+    for (const file of form.querySelector('input').files) {
       try {
         if (file.size > 10 * 1024 * 1024) throw Error('File exceeds 10 MB.');
-        count += (await api('/api/upload',{ name:file.name,file:await encode(file) })).count;
+        count += (await api('/api/upload',{ name:file.name,file:await encode(file),bun })).count;
       } catch (e) { errors.push(file.name + ': ' + e.message); }
     }
     if (count) { form.reset(); await refresh(); show('review'); $('#drafts input')?.focus(); }
-    status([count ? count + ' drafts ready for review.' : '', ...errors].filter(Boolean).join(' '));
+    status([count ? count + ' to review.' : '', ...errors].filter(Boolean).join(' '));
   } catch (e) { status(e.message); }
   finally { button.disabled = false; }
 };

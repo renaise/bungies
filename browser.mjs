@@ -76,7 +76,7 @@ export async function browserApi(url, x) {
     if(drafts.length>3000)throw Error('Split this source into smaller files.');
     return access(state=>{
       const id=crypto.randomUUID();
-      state.sources.push({id,name,pdf,file});
+      state.sources.push({id,name,pdf,file,bun:['mother','com','dev','intel','ops','prog'].includes(x.bun)?x.bun:'mother'});
       state.entries.push(...drafts.map(d=>({...d,id:crypto.randomUUID(),sourceId:id,status:'draft'})));
       return {count:drafts.length};
     });
@@ -94,8 +94,8 @@ export async function browserApi(url, x) {
   const state=await access();
   if(route.pathname==='/api/library')return {entries:state.entries.filter(e=>e.status==='draft'),sources:state.sources.map(({id,name,pdf})=>({id,name,pdf}))};
   if(route.pathname==='/api/search'){
-    const words=(route.searchParams.get('q')||'').toLowerCase().trim().split(/\s+/).filter(Boolean);
-    return state.entries.filter(e=>e.status==='approved'&&words.every(w=>(e.title+' '+e.body+' '+state.sources.find(s=>s.id===e.sourceId)?.name).toLowerCase().includes(w)));
+    const words=(route.searchParams.get('q')||'').toLowerCase().trim().split(/\s+/).filter(Boolean), bun=route.searchParams.get('bun');
+    return state.entries.filter(e=>e.status==='approved'&&(!bun||bun==='mother'||state.sources.find(s=>s.id===e.sourceId)?.bun===bun)&&words.every(w=>(e.title+' '+e.body+' '+state.sources.find(s=>s.id===e.sourceId)?.name).toLowerCase().includes(w)));
   }
   throw Error('Unknown library action.');
 }
