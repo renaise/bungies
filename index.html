@@ -9,9 +9,9 @@
 h3{margin:0 0 6px;overflow-wrap:anywhere}p{color:var(--muted)}
 main{padding-bottom:190px}.omnibar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:12px clamp(18px,5vw,64px) calc(12px + env(safe-area-inset-bottom));background:#000;border-top:1px solid var(--line)}
 nav{display:flex;gap:8px}.chat{flex:1;display:flex;align-items:stretch;gap:12px;min-width:0;background:#000;border:1px solid var(--line);border-radius:6px;padding:6px 8px 6px 6px}.chat .art{display:block;flex:none;height:128px;width:auto}.field{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between}.chat:focus-within{border-color:var(--ink)}
-.chat #query{width:100%;border:0;background:none;padding:8px 4px;outline:0}
-.buns{display:flex;align-items:flex-end;gap:2px;flex:none}.buns button{padding:0;background:none;border:0;border-radius:0;opacity:.5;transition:opacity .15s}.buns button:hover,.buns button[aria-pressed=true]{opacity:1;background:none}.buns img{display:block;height:36px;width:auto}
-@media (max-width:560px){.omnibar{flex-wrap:wrap}.chat{order:-1;flex:1 1 100%;gap:8px}.chat .art{height:100px}.buns img{height:30px}main{padding-bottom:250px}}
+.chat #query{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:4px;background:#111;color:var(--ink);padding:9px 12px;outline:0;caret-color:var(--ink)}.chat #query:focus{border-color:var(--ink)}.chat #query::placeholder{color:var(--muted)}
+.buns{display:flex;align-items:flex-end;gap:2px;flex:none}.buns button{padding:0;background:none;border:0;border-radius:0;opacity:.5;transition:opacity .15s}.buns button:hover,.buns button[aria-pressed=true]{opacity:1;background:none}.buns img{display:block;height:36px;width:auto}.buns .scope{margin-left:10px;align-self:center;font-size:.8rem;color:var(--muted);white-space:nowrap}html,*{scrollbar-width:none}::-webkit-scrollbar{display:none}
+@media (max-width:560px){.omnibar{flex-wrap:wrap}.chat{order:-1;flex:1 1 100%;gap:8px}.chat .art{height:100px}.buns img{height:30px}.buns .scope{display:none}main{padding-bottom:250px}}
 button,input,textarea{font:inherit;color:#f5f3ed;background:#1b1b1a;border:1px solid var(--line);border-radius:6px;padding:10px 13px}button{cursor:pointer}button:hover{border-color:var(--ink)}button:disabled{background:#333;color:#deddd8;cursor:wait}
 button[aria-pressed=true],button.primary{background:var(--key);color:#111;border-color:transparent;font-weight:700}
 a{color:var(--link);overflow-wrap:anywhere}:focus-visible{outline:2px solid var(--link);outline-offset:3px}
@@ -36,7 +36,7 @@ select{font:inherit;color:#f5f3ed;background:#1b1b1a;border:1px solid var(--line
 <div id="shelf"></div>
 </section>
 <section id="add" aria-label="Add" hidden>
-<form id="upload"><label><span id="add-to">Add to mother</span><input type="file" multiple accept=".pdf,.md,.markdown,.txt" required></label><button class="primary">Extract</button></form>
+<form id="upload"><label><span id="add-to">Add to mother’s shelf</span><input type="file" multiple accept=".pdf,.md,.markdown,.txt" required></label><button class="primary">Extract</button></form>
 </section>
 <section id="review" aria-label="Review" hidden><div id="drafts"></div></section>
 </main>
@@ -45,7 +45,7 @@ select{font:inherit;color:#f5f3ed;background:#1b1b1a;border:1px solid var(--line
 <button data-tab="add" aria-pressed="false" type="button">Add</button>
 <button data-tab="review" aria-pressed="false" type="button">Review <span id="count"></span></button>
 </nav>
-<form class="chat" id="ask"><img class="art" src="bungies.webp" alt="bungees" width="1172" height="876"><div class="field"><div class="buns" role="group" aria-label="Bunnies"><button type="button" data-bun="mother" aria-pressed="true" title="mother"><img src="buns/mother.webp" alt="mother" width="114" height="160"></button><button type="button" data-bun="com" aria-pressed="false" title="com"><img src="buns/combun.webp" alt="com" width="157" height="160"></button><button type="button" data-bun="dev" aria-pressed="false" title="dev"><img src="buns/devbun.webp" alt="dev" width="154" height="160"></button><button type="button" data-bun="intel" aria-pressed="false" title="intel"><img src="buns/intelbun.webp" alt="intel" width="157" height="160"></button><button type="button" data-bun="ops" aria-pressed="false" title="ops"><img src="buns/opsbun.webp" alt="ops" width="155" height="160"></button><button type="button" data-bun="prog" aria-pressed="false" title="prog"><img src="buns/progbun.webp" alt="prog" width="154" height="160"></button></div><input id="query" name="q" type="text" aria-label="Ask mother" placeholder="Ask mother" autocomplete="off" enterkeyhint="send" maxlength="8000"></div></form>
+<form class="chat" id="ask"><img class="art" src="bungies.webp" alt="bungees" width="1172" height="876"><div class="field"><div class="buns" role="group" aria-label="Bunnies"><button type="button" data-bun="mother" aria-pressed="true" title="mother reads every shelf"><img src="buns/mother.webp" alt="mother" width="114" height="160"></button><button type="button" data-bun="com" aria-pressed="false" title="com reads only its own shelf"><img src="buns/combun.webp" alt="com" width="157" height="160"></button><button type="button" data-bun="dev" aria-pressed="false" title="dev reads only its own shelf"><img src="buns/devbun.webp" alt="dev" width="154" height="160"></button><button type="button" data-bun="intel" aria-pressed="false" title="intel reads only its own shelf"><img src="buns/intelbun.webp" alt="intel" width="157" height="160"></button><button type="button" data-bun="ops" aria-pressed="false" title="ops reads only its own shelf"><img src="buns/opsbun.webp" alt="ops" width="155" height="160"></button><button type="button" data-bun="prog" aria-pressed="false" title="prog reads only its own shelf"><img src="buns/progbun.webp" alt="prog" width="154" height="160"></button><span class="scope" id="scope">reads every shelf</span></div><input id="query" name="q" type="text" aria-label="Ask mother, who reads every shelf" placeholder="Ask mother · every shelf" autocomplete="off" enterkeyhint="send" maxlength="8000"></div></form>
 </footer>
 <script type="module">
 import * as kb from './browser.mjs';
@@ -118,8 +118,13 @@ confirmTwice($('#drop'), 'Delete', async () => { if (current) await kb.deleteThr
 for (const b of document.querySelectorAll('[data-bun]')) b.onclick = () => {
   bun = b.dataset.bun; current = null; fresh = false;
   for (const o of document.querySelectorAll('[data-bun]')) o.setAttribute('aria-pressed', o === b);
-  $('#query').placeholder = 'Ask ' + bun; $('#query').setAttribute('aria-label', 'Ask ' + bun);
-  $('#ctx-who').textContent = bun + '\u2019s context'; $('#add-to').textContent = 'Add to ' + bun;
+  // The shelf rule, said the same way everywhere: mother reads every shelf; each other
+  // bunny reads only its own. Files added while a bunny is selected go on its shelf.
+  const scope = bun === 'mother' ? 'reads every shelf' : 'reads only its own shelf';
+  $('#scope').textContent = scope;
+  $('#query').placeholder = 'Ask ' + bun + (bun === 'mother' ? ' \u00b7 every shelf' : ' \u00b7 its shelf only');
+  $('#query').setAttribute('aria-label', 'Ask ' + bun + ', who ' + scope);
+  $('#ctx-who').textContent = bun + '\u2019s context'; $('#add-to').textContent = 'Add to ' + bun + '\u2019s shelf';
   show($('#context').hidden ? 'chat' : 'context'); renderChat().catch(e => status(e.message));
 };
 async function stream(payload, onText) {
