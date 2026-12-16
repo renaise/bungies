@@ -1,0 +1,29 @@
+{
+ "version": "2026-12-15",
+ "shelves": [
+  {
+   "bun": "mother",
+   "name": "mother.md"
+  },
+  {
+   "bun": "com",
+   "name": "combun.md"
+  },
+  {
+   "bun": "dev",
+   "name": "devbun.md"
+  },
+  {
+   "bun": "intel",
+   "name": "intelbun.md"
+  },
+  {
+   "bun": "ops",
+   "name": "opsbun.md"
+  },
+  {
+   "bun": "prog",
+   "name": "pmbun.md"
+  }
+ ]
+}

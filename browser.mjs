@@ -11,6 +11,10 @@ const db = new Promise((resolve, reject) => {
 });
 const blank = () => ({ sources: [], entries: [], buns: {}, threads: [] });
 async function access(change) {
+  await seeded;
+  return raw(change);
+}
+async function raw(change) {
   const conn = await db;
   return new Promise((resolve, reject) => {
     const tx = conn.transaction('library', change ? 'readwrite' : 'readonly');
@@ -28,6 +32,32 @@ async function access(change) {
   });
 }
 const shelf = b => BUNS.includes(b) ? b : 'mother';
+
+// The established knowledge base: seed/ is generated from the bungees roster (seed.mjs).
+// It loads as approved entries on a visitor's first open, and again only when the roster's
+// version changes; then the old seeded sources are replaced. Uploads are never touched.
+const seeded = (async () => {
+  try {
+    const manifest = await (await fetch(new URL('./seed/seed.json', import.meta.url))).json();
+    if ((await raw()).seed === manifest.version) return;
+    const shelves = [];
+    for (const s of manifest.shelves) {
+      const text = await (await fetch(new URL('./seed/' + s.name, import.meta.url))).text();
+      shelves.push({ ...s, text, drafts: await extract(new Blob([text], { type: 'text/plain' }), false) });
+    }
+    await raw(state => {
+      const old = new Set(state.sources.filter(x => x.seed).map(x => x.id));
+      state.sources = state.sources.filter(x => !old.has(x.id));
+      state.entries = state.entries.filter(e => !old.has(e.sourceId));
+      for (const s of shelves) {
+        const id = crypto.randomUUID();
+        state.sources.push({ id, name: s.name, pdf: false, file: new Blob([s.text], { type: 'text/plain' }), bun: shelf(s.bun), seed: manifest.version });
+        state.entries.push(...s.drafts.map(d => ({ ...d, id: crypto.randomUUID(), sourceId: id, status: 'approved' })));
+      }
+      state.seed = manifest.version;
+    });
+  } catch (e) { console.warn('The starting knowledge base could not load:', e); }
+})();
 const sees = (bun, source) => bun === 'mother' || source?.bun === bun;
 
 async function extract(file, pdf) {
@@ -130,10 +160,12 @@ export function removeSource(id) {
 }
 
 // Retrieval: the approved entries on a bunny's shelf that best match a question.
+// Common words match every entry, so they don't count.
+const STOP = new Set('the and for are but not you your all any can was one our out get has had have how who what when where which why with this that these those from does did into they them their there then than its it\'s will would should could about over also just only some more most very each every'.split(' '));
 export async function retrieve(bun, question, limit = 8) {
   const s = await access();
   const names = new Map(s.sources.map(x => [x.id, x]));
-  const words = String(question).toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || [];
+  const words = (String(question).toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []).filter(w => !STOP.has(w));
   const pool = s.entries.filter(e => e.status === 'approved' && sees(shelf(bun), { bun: shelf(names.get(e.sourceId)?.bun) }));
   const scored = pool.map(e => {
     const title = e.title.toLowerCase(), body = e.body.toLowerCase();
@@ -141,8 +173,10 @@ export async function retrieve(bun, question, limit = 8) {
   }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
   let budget = 16000;
   const out = [];
+  const said = new Set(); // every desk shelf carries the same rules; mother should cite each once
   for (const { e } of scored) {
     if (out.length >= limit || budget <= 0) break;
+    const key = e.title + '\n' + e.body; if (said.has(key)) continue; said.add(key);
     const body = e.body.slice(0, Math.min(2000, budget));
     budget -= body.length;
     out.push({ title: e.title, body, source: names.get(e.sourceId)?.name || 'Source', locator: e.locator,
